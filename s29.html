@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematics Knowledge Test</title>
+<style>
+  :root {
+    --blue: #4f8ff7;
+    --purple: #7c4dde;
+    --purple-dark: #6236c4;
+    --soft: #f4f2fd;
+    --text: #24223a;
+    --muted: #6b6985;
+    --border: #e4e1f3;
+    --green: #17834a;
+    --red: #c4314b;
+    --shadow: 0 4px 18px rgba(80, 60, 160, .09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #fff;
+    color: var(--text);
+    font: 16px/1.55 "Segoe UI", Roboto, system-ui, -apple-system, Arial, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: box-shadow .25s, border-color .25s, transform .25s;
+  }
+  .card:focus-within { border-color: var(--purple); box-shadow: 0 8px 26px rgba(98, 54, 196, .16); }
+  .header { border-top: 10px solid var(--purple); background: linear-gradient(135deg, #eef5ff, #f5efff); }
+  h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.25; margin-bottom: 8px; }
+  h2 { font-size: 1.25rem; margin-bottom: 12px; }
+  .muted { color: var(--muted); }
+  .pill {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--purple-dark);
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  label.field { display: block; font-weight: 600; }
+  input[type=text] {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    border: 0;
+    border-bottom: 2px solid var(--border);
+    background: transparent;
+    padding: 8px 2px;
+    outline: 0;
+    transition: border-color .25s;
+  }
+  input[type=text]:focus { border-bottom-color: var(--purple); }
+  input[type=text].invalid { border-bottom-color: var(--red); }
+  .error { color: var(--red); font-size: .85rem; font-weight: 400; min-height: 1.3em; display: block; }
+
+  .progress {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: rgba(255, 255, 255, .96);
+    padding: 12px 2px;
+    margin-bottom: 8px;
+  }
+  .progress-info { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 600; margin-bottom: 6px; }
+  .track { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+  .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--purple)); transition: width .35s; }
+
+  .question:hover { transform: translateY(-2px); }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .meta strong { color: var(--purple-dark); }
+  .expr { font-size: 1.4rem; font-weight: 600; margin-bottom: 14px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .option:hover { background: var(--soft); }
+  .option:has(input:checked) { background: var(--soft); border-color: var(--purple); }
+  .option input { width: 18px; height: 18px; accent-color: var(--purple); }
+  .blank { max-width: 260px; }
+
+  .actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 12px 26px;
+    border: 2px solid transparent;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  button:hover { transform: translateY(-2px); }
+  button:active { transform: translateY(0); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .primary { color: #fff; background: linear-gradient(135deg, var(--blue), var(--purple)); box-shadow: var(--shadow); }
+  .primary:hover { box-shadow: 0 8px 22px rgba(98, 54, 196, .32); }
+  .secondary { color: var(--purple-dark); background: #fff; border-color: var(--border); }
+  .secondary:hover { background: var(--soft); }
+
+  dialog {
+    margin: auto;
+    width: min(420px, calc(100% - 32px));
+    border: 0;
+    border-radius: 16px;
+    padding: 24px;
+    color: var(--text);
+    box-shadow: 0 20px 60px rgba(30, 20, 80, .3);
+  }
+  dialog::backdrop { background: rgba(36, 34, 58, .45); }
+  dialog .actions { justify-content: flex-end; margin-top: 20px; }
+
+  .score { text-align: center; }
+  .percent { font-size: 3.2rem; font-weight: 700; color: var(--purple-dark); line-height: 1.2; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+  .stat { background: var(--soft); border-radius: 10px; padding: 12px 6px; }
+  .stat b { display: block; font-size: 1.5rem; }
+  .stat span { font-size: .85rem; color: var(--muted); }
+  .review { border-left: 6px solid var(--red); }
+  .review .expr { margin-bottom: 6px; }
+  .yours { color: var(--red); }
+  .right { color: var(--green); font-weight: 700; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 12px 10px 40px; }
+    .card { padding: 18px; }
+    .fields, .options { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .actions button { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <noscript><p class="card">Please turn on JavaScript to take this test.</p></noscript>
+
+  <header class="card header">
+    <h1>Mathematics Knowledge Test</h1>
+    <p class="muted">Test your skills in addition, subtraction, multiplication and division. Each question is worth 1 mark.</p>
+    <span class="pill" id="total"></span>
+  </header>
+
+  <section id="quiz">
+    <div class="card fields">
+      <label class="field">Student Name *
+        <input type="text" id="name" maxlength="60" placeholder="Your full name" autocomplete="off">
+        <span class="error" id="nameError" aria-live="polite"></span>
+      </label>
+      <label class="field">Roll Number *
+        <input type="text" id="roll" maxlength="30" placeholder="Your roll number" autocomplete="off">
+        <span class="error" id="rollError" aria-live="polite"></span>
+      </label>
+    </div>
+
+    <div class="progress">
+      <div class="progress-info"><span>Progress</span><span id="progressText"></span></div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="actions">
+      <button type="button" class="primary" id="submit">Submit Test</button>
+      <button type="button" class="secondary" id="restart">New Questions</button>
+    </div>
+  </section>
+
+  <section id="results" hidden></section>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <h2 id="dialogTitle"></h2>
+  <p id="dialogText"></p>
+  <div class="actions">
+    <button type="button" class="secondary" id="cancel">Go Back</button>
+    <button type="button" class="primary" id="confirm"></button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  // Questions per level for each of the four operations (4 x 5 = 20 questions)
+  const LEVEL_PLAN = ["Easy", "Easy", "Medium", "Medium", "Challenging"];
+  const OPERATIONS = ["+", "−", "×", "÷"];
+
+  const $ = id => document.getElementById(id);
+  let questions = [];
+  let onConfirm = null;
+
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = rand(0, i);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+
+  function makeNumbers(op, level) {
+    const i = ["Easy", "Medium", "Challenging"].indexOf(level);
+    if (op === "+") {
+      const [lo, hi] = [[2, 30], [25, 199], [250, 999]][i];
+      const a = rand(lo, hi), b = rand(lo, hi);
+      return { a, b, answer: a + b };
+    }
+    if (op === "−") {
+      const [lo, hi] = [[2, 30], [25, 199], [250, 999]][i];
+      let a = rand(lo, hi), b = rand(lo, hi);
+      if (b > a) [a, b] = [b, a];
+      return { a, b, answer: a - b };
+    }
+    if (op === "×") {
+      const [aLo, aHi, bLo, bHi] = [[2, 10, 2, 10], [11, 25, 3, 9], [12, 45, 12, 25]][i];
+      const a = rand(aLo, aHi), b = rand(bLo, bHi);
+      return { a, b, answer: a * b };
+    }
+    // Division is built backwards, so the answer is always a whole number
+    const [dLo, dHi, qLo, qHi] = [[2, 9, 2, 10], [3, 12, 11, 25], [12, 25, 12, 40]][i];
+    const divisor = rand(dLo, dHi), quotient = rand(qLo, qHi);
+    return { a: divisor * quotient, b: divisor, answer: quotient };
+  }
+
+  function makeOptions(answer) {
+    const options = new Set([answer]);
+    const near = shuffle([-10, -2, -1, 1, 2, 10]);
+    for (const offset of near) {
+      if (options.size === 4) break;
+      if (answer + offset >= 0) options.add(answer + offset);
+    }
+    while (options.size < 4) options.add(answer + rand(3, 20));
+    return shuffle([...options]);
+  }
+
+  function generateQuestions() {
+    const used = new Set();
+    const list = [];
+    for (const op of OPERATIONS) {
+      for (const level of LEVEL_PLAN) {
+        let n, key;
+        do {
+          n = makeNumbers(op, level);
+          // 3 + 5 and 5 + 3 count as the same question
+          const pair = op === "+" || op === "×" ? [n.a, n.b].sort((x, y) => x - y) : [n.a, n.b];
+          key = op + pair.join(",");
+        } while (used.has(key));
+        used.add(key);
+        list.push({ text: `${n.a} ${op} ${n.b}`, answer: n.answer, level });
+      }
+    }
+    shuffle(list);
+    const types = shuffle(list.map((_, i) => (i % 2 ? "mcq" : "blank")));
+    list.forEach((q, i) => {
+      q.type = types[i];
+      if (q.type === "mcq") q.options = makeOptions(q.answer);
+    });
+    return list;
+  }
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderQuestions() {
+    const box = $("questions");
+    box.textContent = "";
+    questions.forEach((q, i) => {
+      const card = element("fieldset", "card question");
+      card.setAttribute("aria-label", `Question ${i + 1}`);
+
+      const meta = element("div", "meta");
+      meta.append(
+        element("strong", "", `Question ${i + 1} of ${questions.length}`),
+        element("span", "", `${q.level} · ${q.type === "mcq" ? "Multiple Choice" : "Fill in the Blank"}`)
+      );
+      card.append(meta, element("p", "expr", `${q.text} = ?`));
+
+      if (q.type === "mcq") {
+        const options = element("div", "options");
+        q.options.forEach(value => {
+          const label = element("label", "option");
+          const radio = element("input");
+          radio.type = "radio";
+          radio.name = `q${i}`;
+          radio.value = value;
+          label.append(radio, element("span", "", value));
+          options.append(label);
+        });
+        card.append(options);
+      } else {
+        const input = element("input", "blank");
+        input.type = "text";
+        input.name = `q${i}`;
+        input.inputMode = "numeric";
+        input.autocomplete = "off";
+        input.maxLength = 12;
+        input.placeholder = "Type your answer";
+        input.setAttribute("aria-label", `Answer to question ${i + 1}`);
+        const error = element("span", "error");
+        input.addEventListener("input", () => {
+          const bad = input.value.trim() !== "" && !/^\d+$/.test(input.value.trim());
+          input.classList.toggle("invalid", bad);
+          error.textContent = bad ? "Please type a whole number using digits only." : "";
+        });
+        card.append(input, error);
+      }
+      box.append(card);
+    });
+  }
+
+  function getAnswer(i) {
+    const name = `q${i}`;
+    if (questions[i].type === "mcq") {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : "";
+    }
+    return document.querySelector(`input[name="${name}"]`).value.trim();
+  }
+
+  const answeredCount = () => questions.filter((_, i) => getAnswer(i) !== "").length;
+
+  function updateProgress() {
+    const done = answeredCount();
+    $("progressText").textContent = `${done} of ${questions.length} answered`;
+    $("bar").style.width = `${(done / questions.length) * 100}%`;
+  }
+
+  function ask(title, text, button, action) {
+    $("dialogTitle").textContent = title;
+    $("dialogText").textContent = text;
+    $("confirm").textContent = button;
+    onConfirm = action;
+    const dialog = $("dialog");
+    if (dialog.showModal) dialog.showModal();
+    else if (window.confirm(`${title}\n\n${text}`)) action();
+  }
+
+  function checkDetails() {
+    let firstMissing = null;
+    for (const [id, message] of [["name", "Please enter your name."], ["roll", "Please enter your roll number."]]) {
+      const missing = $(id).value.trim() === "";
+      $(id).classList.toggle("invalid", missing);
+      $(`${id}Error`).textContent = missing ? message : "";
+      if (missing && !firstMissing) firstMissing = $(id);
+    }
+    if (firstMissing) firstMissing.focus();
+    return !firstMissing;
+  }
+
+  function requestSubmit() {
+    if (!checkDetails()) return;
+    const done = answeredCount();
+    const left = questions.length - done;
+    let title = "Submit your test?";
+    let text = "You have answered all questions. You cannot change your answers after submitting.";
+    if (done === 0) {
+      title = "Your test is empty!";
+      text = "You have not answered any question. Do you still want to submit? You will get 0 marks.";
+    } else if (left > 0) {
+      text = `You have ${left} unanswered question${left === 1 ? "" : "s"}. Unanswered questions are marked incorrect.`;
+    }
+    ask(title, text, "Submit", showResults);
+  }
+
+  function showResults() {
+    const total = questions.length;
+    const wrong = [];
+    questions.forEach((q, i) => {
+      const given = getAnswer(i);
+      const correct = /^\d+$/.test(given) && Number(given) === q.answer;
+      if (!correct) wrong.push({ number: i + 1, q, given });
+    });
+    const correct = total - wrong.length;
+    const percentage = Number(((correct / total) * 100).toFixed(2));
+
+    const results = $("results");
+    results.textContent = "";
+
+    const score = element("div", "card score");
+    const heading = element("h2", "", "Your Result");
+    heading.tabIndex = -1;
+    score.append(
+      heading,
+      element("p", "muted", `${$("name").value.trim()} · Roll No. ${$("roll").value.trim()}`),
+      element("p", "percent", `${percentage}%`),
+      element("p", "", percentage >= 80 ? "Excellent work!" : percentage >= 50 ? "Good effort. Keep practising!" : "Keep trying. Practice will help you improve.")
+    );
+    const stats = element("div", "stats");
+    [["Total Questions", total], ["Correct", correct], ["Incorrect", wrong.length], ["Marks", `${correct} / ${total}`]]
+      .forEach(([label, value]) => {
+        const stat = element("div", "stat");
+        stat.append(element("b", "", value), element("span", "", label));
+        stats.append(stat);
+      });
+    score.append(stats);
+    results.append(score);
+
+    if (wrong.length) {
+      results.append(element("h2", "", "Incorrect Answers"));
+      wrong.forEach(({ number, q, given }) => {
+        const card = element("div", "card review");
+        card.append(
+          element("div", "meta", `Question ${number}`),
+          element("p", "expr", `${q.text} = ?`),
+          element("p", "yours", `Your answer: ${given === "" ? "Not answered" : given}`),
+          element("p", "right", `Correct answer: ${q.answer}`)
+        );
+        results.append(card);
+      });
+    } else {
+      results.append(element("div", "card score right", "All answers are correct. Perfect score!"));
+    }
+
+    const again = element("button", "primary", "Take Another Test");
+    again.type = "button";
+    again.addEventListener("click", startQuiz);
+    results.append(again);
+
+    $("quiz").hidden = true;
+    results.hidden = false;
+    window.scrollTo(0, 0);
+    heading.focus({ preventScroll: true });
+  }
+
+  function startQuiz() {
+    questions = generateQuestions();
+    ["name", "roll"].forEach(id => {
+      $(id).value = "";
+      $(id).classList.remove("invalid");
+      $(`${id}Error`).textContent = "";
+    });
+    $("total").textContent = `Total Questions: ${questions.length}`;
+    renderQuestions();
+    updateProgress();
+    $("results").hidden = true;
+    $("quiz").hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  $("questions").addEventListener("input", updateProgress);
+  $("questions").addEventListener("change", updateProgress);
+  ["name", "roll"].forEach(id => $(id).addEventListener("input", () => {
+    $(id).classList.remove("invalid");
+    $(`${id}Error`).textContent = "";
+  }));
+  $("submit").addEventListener("click", requestSubmit);
+  $("restart").addEventListener("click", () =>
+    ask("Start a new test?", "Your name, roll number and answers will be cleared.", "Start New", startQuiz));
+  $("cancel").addEventListener("click", () => $("dialog").close());
+  $("confirm").addEventListener("click", () => {
+    $("dialog").close();
+    if (onConfirm) onConfirm();
+  });
+
+  // Also covers pages restored by the browser's Back button
+  window.addEventListener("pageshow", event => { if (event.persisted) startQuiz(); });
+  startQuiz();
+})();
+</script>
+</body>
+</html>
